@@ -1,0 +1,25 @@
+networks:
+  cloudflare-tunnel:
+    external: true
+
+services:
+  n8n-cst:
+    image: lanxic/n8n-cst:1.0.0
+    container_name: n8n-cst
+    restart: unless-stopped
+    environment:
+      GENERIC_TIMEZONE: Asia/Makassar
+      TZ: Asia/Makassar
+
+      NODE_FUNCTION_ALLOW_EXTERNAL: "*"
+      NODE_FUNCTION_ALLOW_BUILTIN: "*"
+    ports:
+      - "5678:5678"
+    volumes:
+      - /opt/docker/n8n:/home/node/.n8n
+    logging:
+      driver: json-file
+    networks:
+      cloudflare-tunnel:
+
+    

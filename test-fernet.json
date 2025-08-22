@@ -1,0 +1,42 @@
+{
+  "name": "Test Fernet Encryption",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const crypto = require('crypto');\nconst fernet = require('fernet');\n\n// Generate 32-byte key in base64-url-safe\nconst key = crypto.randomBytes(32).toString('base64url');\nconst secret = new fernet.Secret(key);\n\n// Message\nconst message = \"Hello n8n with Fernet!\";\n\n// Encrypt\nconst token = new fernet.Token({ secret, time: Date.now() });\nconst encrypted = token.encode(message);\n\n// Decrypt\nconst token2 = new fernet.Token({ secret, token: encrypted, ttl: 0 });\nconst decrypted = token2.decode();\n\nreturn [{\n  key,\n  message,\n  encrypted,\n  decrypted\n}];"
+      },
+      "id": "2",
+      "name": "Encrypt/Decrypt Fernet",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        550,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Encrypt/Decrypt Fernet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
